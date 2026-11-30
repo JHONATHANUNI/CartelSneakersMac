@@ -164,14 +164,6 @@
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Con "reducir movimiento" la escena del mono queda quieta con la pared ya pintada
-  if (reduceMotion) {
-    document.querySelectorAll('svg.wall-scene').forEach(function (svg) {
-      svg.pauseAnimations();
-      svg.setCurrentTime(16.5);
-    });
-  }
-
   // Aparición al hacer scroll, escalonada por fila
   const revealTargets = document.querySelectorAll('.product-card, .brand-section-head, .section-heading, .catalog-search, .brand-chips, .all-toggle-bar, .detail-info, .cart-item, .checkout-form fieldset, .summary');
   if ('IntersectionObserver' in window && !reduceMotion) {
