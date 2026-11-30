@@ -1,0 +1,17 @@
+@model Product
+<article class="product-card" data-search="@($"{Model.Name} {Model.Brand}".ToLowerInvariant())">
+    <a asp-controller="Home" asp-action="Product" asp-route-id="@Model.Id" class="product-image">
+        <img src="~/images/@Model.ImageUrl" alt="@Model.Name" loading="lazy" decoding="async" />
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl2) && Model.ImageUrl2 != Model.ImageUrl)
+        {
+            <img class="product-hover" src="~/images/@Model.ImageUrl2" alt="" loading="lazy" decoding="async" />
+        }
+    </a>
+    <div class="product-meta">
+        <div>
+            <p class="product-brand">@Model.Brand</p>
+            <h3><a asp-controller="Home" asp-action="Product" asp-route-id="@Model.Id">@Model.Name</a></h3>
+        </div>
+        <strong>@Money.Cop(Model.Price)</strong>
+    </div>
+</article>

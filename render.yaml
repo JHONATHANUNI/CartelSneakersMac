@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: cartel-sneakers
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: WhatsAppSettings__PhoneNumber
+        sync: false
+      - key: WompiSettings__PublicKey
+        sync: false
+      - key: WompiSettings__IntegritySecret
+        sync: false

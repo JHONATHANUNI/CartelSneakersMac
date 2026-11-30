@@ -1,84 +1,99 @@
 @model IEnumerable<Product>
 @{
-    ViewData["Title"] = "Sneakers for the next move";
-    var isFiltered = !string.IsNullOrWhiteSpace(ViewBag.Brand as string);
-    var brandGroups = Model
+    ViewData["Title"] = "Tenis originales para tu próximo paso";
+    var brand = ViewBag.Brand as string;
+    var query = ViewBag.Query as string;
+    var sort = ViewBag.Sort as string;
+    var showAll = ViewBag.ShowAll is true;
+    var isFiltered = !string.IsNullOrWhiteSpace(brand) || !string.IsNullOrWhiteSpace(query);
+    var products = Model.ToList();
+    var brands = ProductCatalog.GetBrands();
+    var brandGroups = products
         .GroupBy(p => p.Brand)
-        .Select(g => new { Brand = g.Key, Products = g.OrderBy(p => p.Id).Take(4).ToList() })
-        .OrderBy(g => g.Brand)
+        .Select(g => new { Brand = g.Key, Total = g.Count(), Products = g.Take(4).ToList() })
+        .OrderByDescending(g => g.Total)
+        .ThenBy(g => g.Brand)
         .ToList();
+    var heading = !string.IsNullOrWhiteSpace(query) ? $"Resultados para “{query}”" : brand ?? "Catálogo";
 }
-<section class="hero" style="background-image:linear-gradient(rgba(23,23,23,.55),rgba(23,23,23,.55)),url('/images/cartel-hero.png');"><div><p class="eyebrow">CARTEL SNEAKERS / 2026 COLLECTION</p><h1>Move different.</h1><p class="hero-copy">Curated sneakers for the city, the court and everywhere in between.</p><a class="button button-light" href="#products">Explore collection <span>↘</span></a></div><div class="hero-mark">01<br /><em>DROP</em></div></section>
-@if (isFiltered)
-{
-    <section class="shop-section" id="products">
-        <div class="section-heading">
-            <div><p class="eyebrow">THE EDIT</p><h2>@ViewBag.Brand</h2></div>
-            <div class="filters">
-                <a class="@(ViewBag.Sort == "low" ? "active" : "")" asp-route-brand="@ViewBag.Brand" asp-route-sort="low">Price ↑</a>
-                <a class="@(ViewBag.Sort == "high" ? "active" : "")" asp-route-brand="@ViewBag.Brand" asp-route-sort="high">Price ↓</a>
-            </div>
+<section class="hero"><div><p class="eyebrow">CARTEL SNEAKERS / COLECCIÓN 2026</p><h1>Move different.</h1><p class="hero-copy">Tenis seleccionados para la ciudad, la cancha y todo lo que hay en medio. Envíos a toda Colombia.</p><a class="button button-light" href="#products">Ver catálogo <span>↘</span></a></div><div class="hero-mark">@ProductCatalog.GetAll().Count<br /><em>MODELOS</em></div></section>
+
+<ul class="trust-bar" aria-label="Beneficios">
+    <li><strong>Envíos a toda Colombia</strong><span>Despacho en 24–48 h hábiles</span></li>
+    <li><strong>Pago seguro</strong><span>Tarjeta, PSE, Nequi o contraentrega</span></li>
+    <li><strong>Cambios de talla</strong><span>Te asesoramos por WhatsApp</span></li>
+</ul>
+
+<section class="shop-section" id="products">
+    <div class="section-heading">
+        <div><p class="eyebrow">@(isFiltered ? $"{products.Count} PRODUCTOS" : "EXPLORA")</p><h2>@heading</h2></div>
+        <div class="filters" aria-label="Ordenar por precio">
+            <a class="@(sort == "low" ? "active" : "")" asp-route-brand="@brand" asp-route-q="@query" asp-route-all="@(showAll ? "true" : null)" asp-route-sort="low" asp-fragment="products">Precio ↑</a>
+            <a class="@(sort == "high" ? "active" : "")" asp-route-brand="@brand" asp-route-q="@query" asp-route-all="@(showAll ? "true" : null)" asp-route-sort="high" asp-fragment="products">Precio ↓</a>
         </div>
-        <div class="product-grid">
-            @foreach (var product in Model)
-            {
-                <article class="product-card">
-                    <a asp-action="Product" asp-route-id="@product.Id" class="product-image">
-                        <img src="~/images/@product.ImageUrl" alt="@product.Name" />
-                        <img class="product-hover" src="~/images/@product.ImageUrl2" alt="" />
-                    </a>
-                    <div class="product-meta">
-                        <div>
-                            <p class="product-brand">@product.Brand</p>
-                            <h3><a asp-action="Product" asp-route-id="@product.Id">@product.Name</a></h3>
-                        </div>
-                        <strong>$@product.Price.ToString("N0")</strong>
-                    </div>
-                </article>
-            }
-        </div>
-    </section>
-}
-else
-{
-    <section class="shop-section" id="products">
-        <div class="section-heading">
-            <div><p class="eyebrow">THE EDIT</p><h2>All sneakers</h2></div>
-            <div class="filters">
-                <a class="@(ViewBag.Sort == "low" ? "active" : "")" asp-route-sort="low">Price ↑</a>
-                <a class="@(ViewBag.Sort == "high" ? "active" : "")" asp-route-sort="high">Price ↓</a>
+    </div>
+
+    <form class="catalog-search" method="get" action="/#products" role="search" data-catalog-search>
+        @if (!string.IsNullOrWhiteSpace(brand)) { <input type="hidden" name="brand" value="@brand" /> }
+        <label class="visually-hidden" for="catalog-q">Buscar tenis</label>
+        <input id="catalog-q" name="q" type="search" value="@query" placeholder="Busca por modelo o marca: Jordan, Samba, Dunk…" autocomplete="off" />
+        <button class="button button-light" type="submit">Buscar</button>
+    </form>
+
+    <nav class="brand-chips" aria-label="Filtrar por marca">
+        <a class="@(string.IsNullOrWhiteSpace(brand) ? "active" : "")" asp-controller="Home" asp-action="Index" asp-fragment="products">Todas</a>
+        @foreach (var (name, count) in brands)
+        {
+            <a class="@(name == brand ? "active" : "")" asp-controller="Home" asp-action="Index" asp-route-brand="@name" asp-fragment="products">@name <small>@count</small></a>
+        }
+    </nav>
+
+    @if (isFiltered)
+    {
+        @if (products.Count == 0)
+        {
+            <div class="empty-state compact"><h2>No encontramos ese modelo.</h2><p>Prueba con otra palabra o escríbenos por WhatsApp y lo buscamos por ti.</p><a class="button button-dark" asp-controller="Home" asp-action="Index" asp-fragment="products">Ver todo el catálogo <span>↗</span></a></div>
+        }
+        else
+        {
+            <div class="product-grid">
+                @foreach (var product in products) { <partial name="_ProductCard" model="product" /> }
             </div>
+        }
+    }
+    else
+    {
+        <div class="all-toggle-bar">
+            <a class="button button-light all-toggle" href="?all=@(showAll ? "false" : "true")#products" data-all-toggle aria-controls="all-products" aria-expanded="@(showAll ? "true" : "false")">
+                <span data-all-label>@(showAll ? "Ver por marcas" : $"Todos los productos ({products.Count})")</span>
+                <span class="chevron" aria-hidden="true">▾</span>
+            </a>
+            <p class="all-toggle-hint" data-all-count aria-live="polite"></p>
         </div>
 
-        <div class="brand-sections">
+        <div id="all-products" class="all-products" @(showAll ? "" : "hidden")>
+            <div class="product-grid">
+                @foreach (var product in products) { <partial name="_ProductCard" model="product" /> }
+            </div>
+            <div class="empty-state compact" data-all-empty hidden><h2>No encontramos ese modelo.</h2><p>Prueba con otra palabra o escríbenos por WhatsApp.</p></div>
+        </div>
+
+        <div class="brand-sections" data-brand-sections @(showAll ? "hidden" : "")>
             @foreach (var group in brandGroups)
             {
                 <section class="brand-section">
                     <div class="brand-section-head">
-                        <h3>@group.Brand</h3>
-                        <a asp-controller="Home" asp-action="Index" asp-route-brand="@group.Brand">Ver marca</a>
+                        <h3>@group.Brand <small>@group.Total modelos</small></h3>
+                        @if (group.Total > group.Products.Count)
+                        {
+                            <a asp-controller="Home" asp-action="Index" asp-route-brand="@group.Brand" asp-fragment="products">Ver los @group.Total →</a>
+                        }
                     </div>
                     <div class="product-grid compact">
-                        @foreach (var product in group.Products)
-                        {
-                            <article class="product-card">
-                                <a asp-action="Product" asp-route-id="@product.Id" class="product-image">
-                                    <img src="~/images/@product.ImageUrl" alt="@product.Name" />
-                                    <img class="product-hover" src="~/images/@product.ImageUrl2" alt="" />
-                                </a>
-                                <div class="product-meta">
-                                    <div>
-                                        <p class="product-brand">@product.Brand</p>
-                                        <h3><a asp-action="Product" asp-route-id="@product.Id">@product.Name</a></h3>
-                                    </div>
-                                    <strong>$@product.Price.ToString("N0")</strong>
-                                </div>
-                            </article>
-                        }
+                        @foreach (var product in group.Products) { <partial name="_ProductCard" model="product" /> }
                     </div>
                 </section>
             }
         </div>
-    </section>
-}
-
+    }
+</section>

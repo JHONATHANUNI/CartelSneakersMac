@@ -1,4 +1,61 @@
 @model CheckoutViewModel
-@{ ViewData["Title"] = "Checkout"; }
-<section class="auth-page"><div class="auth-panel checkout-panel"><p class="eyebrow">ALMOST THERE</p><h1>Checkout.</h1><form asp-action="Index" method="post"><div asp-validation-summary="All" class="validation-summary"></div><label>Nombre completo<input asp-for="CustomerName" required /></label><label>Teléfono de contacto<input asp-for="PhoneNumber" type="tel" inputmode="numeric" required /></label><label>Dirección de envío<input asp-for="ShippingAddress" required /></label><label>Ciudad<input asp-for="City" required /></label><label>Notas adicionales<textarea asp-for="Notes" rows="3" placeholder="Detalles de entrega, horario, color, etc."></textarea></label><label>Método de pago<select asp-for="PaymentMethod"><option value="Nequi">Nequi</option><option value="Daviplata">Daviplata</option><option value="Efectivo">Efectivo</option></select></label><button class="button button-dark" type="submit">Enviar pedido por WhatsApp <span>↗</span></button></form></div></section>
-@section Scripts { <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script><script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script> }
+@{
+    ViewData["Title"] = "Finalizar compra";
+    var cart = ViewBag.Cart as List<CartItem> ?? [];
+    var wompiEnabled = ViewBag.WompiEnabled is true;
+    var methods = new List<(string Value, string Title, string Detail)>();
+    if (wompiEnabled) methods.Add(("Wompi", "Pagar en línea", "Tarjeta, PSE, Nequi o Bancolombia. Pago seguro con Wompi."));
+    methods.Add(("Nequi", "Nequi", "Coordinas la transferencia por WhatsApp."));
+    methods.Add(("Daviplata", "Daviplata", "Coordinas la transferencia por WhatsApp."));
+    methods.Add(("Contraentrega", "Contraentrega", "Pagas en efectivo cuando recibes tu pedido."));
+}
+<section class="checkout-page">
+    <div class="section-heading"><div><p class="eyebrow">ÚLTIMO PASO</p><h1>Finalizar compra.</h1></div></div>
+    <div class="checkout-layout">
+        <form asp-action="Index" method="post" class="checkout-form">
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+            <fieldset>
+                <legend>1. Tus datos de envío</legend>
+                <label>Nombre completo<input asp-for="CustomerName" autocomplete="name" required /><span asp-validation-for="CustomerName" class="inline-form-note"></span></label>
+                <label>Teléfono / WhatsApp<input asp-for="PhoneNumber" type="tel" inputmode="tel" autocomplete="tel" placeholder="300 123 4567" required /><span asp-validation-for="PhoneNumber" class="inline-form-note"></span></label>
+                <div class="form-row">
+                    <label>Dirección<input asp-for="ShippingAddress" autocomplete="street-address" placeholder="Calle 10 # 5-20, apto 301" required /><span asp-validation-for="ShippingAddress" class="inline-form-note"></span></label>
+                    <label>Ciudad<input asp-for="City" autocomplete="address-level2" placeholder="Tunja" required /><span asp-validation-for="City" class="inline-form-note"></span></label>
+                </div>
+                <label>Notas (opcional)<textarea asp-for="Notes" rows="2" placeholder="Horario de entrega, punto de referencia…"></textarea></label>
+            </fieldset>
+
+            <fieldset>
+                <legend>2. ¿Cómo quieres pagar?</legend>
+                <div class="payment-options">
+                    @foreach (var method in methods)
+                    {
+                        <label class="payment-option">
+                            <input type="radio" name="PaymentMethod" value="@method.Value" checked="@(Model.PaymentMethod == method.Value)" required />
+                            <span><strong>@method.Title</strong><small>@method.Detail</small></span>
+                        </label>
+                    }
+                </div>
+                <span asp-validation-for="PaymentMethod" class="inline-form-note"></span>
+            </fieldset>
+
+            <button class="button button-dark" type="submit" data-pay-button>
+                <span data-pay-label>Continuar</span> <span>↗</span>
+            </button>
+            <p class="form-note">Al continuar aceptas nuestra <a asp-controller="Home" asp-action="Privacy">política de privacidad</a>.</p>
+        </form>
+
+        <aside class="summary">
+            <p class="eyebrow">TU PEDIDO</p>
+            <ul class="summary-items">
+                @foreach (var item in cart)
+                {
+                    <li><img src="~/images/@item.ImageUrl" alt="" /><span>@item.Name<small>Talla @item.Size.Replace("EU ", "") · x@(item.Quantity)</small></span><strong>@Money.Cop(item.Total)</strong></li>
+                }
+            </ul>
+            <div><span>Total</span><strong>@Money.Cop(cart.Sum(x => x.Total))</strong></div>
+            <a class="continue-link" asp-controller="Cart" asp-action="Index">← Editar carrito</a>
+        </aside>
+    </div>
+</section>

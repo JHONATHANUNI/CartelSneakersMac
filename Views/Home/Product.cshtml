@@ -1,23 +1,59 @@
+@using Microsoft.Extensions.Configuration
+@inject IConfiguration Configuration
 @model Product
-@{ ViewData["Title"] = Model?.Name ?? "Producto"; }
-@if (Model is null) { <section class="empty-state"><h1>Producto no encontrado.</h1></section> } else { <section class="detail"><div class="detail-image"><img src="~/images/@Model.ImageUrl" alt="@Model.Name" /></div><div class="detail-info"><p class="eyebrow">@Model.Brand / SELECTED PAIR</p><h1>@Model.Name</h1><p class="detail-price">₹@Model.Price.ToString("N0")</p><p class="detail-description">@Model.Description</p><form asp-controller="Cart" asp-action="Add" method="post" class="cart-form" id="size-form"><input type="hidden" name="id" value="@Model.Id" /><label for="size">Selecciona tu talla</label><div class="select-wrap"><select id="size" name="size" required aria-required="true"><option value="" selected disabled>Elige una talla</option><option>EU 36</option><option>EU 37</option><option>EU 38</option><option>EU 39</option><option>EU 40</option><option>EU 41</option><option>EU 42</option><option>EU 43</option><option>EU 44</option></select></div>@if (!string.IsNullOrWhiteSpace(ViewBag.CartError as string)) { <span class="inline-form-note">@ViewBag.CartError</span> }<button class="button button-dark" type="submit">Agregar al carrito <span>↗</span></button></form><script>
-    const form = document.getElementById('size-form');
-    const sizeInput = document.getElementById('size');
-    const note = document.querySelector('.inline-form-note');
-    if (form && sizeInput) {
-      form.addEventListener('submit', function (event) {
-        if (!sizeInput.value) {
-          event.preventDefault();
-          if (note) {
-            note.textContent = 'Selecciona una talla antes de continuar.';
-          } else {
-            const msg = document.createElement('span');
-            msg.className = 'inline-form-note';
-            msg.textContent = 'Selecciona una talla antes de continuar.';
-            form.appendChild(msg);
-          }
-          sizeInput.focus();
-        }
-      });
+@{
+    ViewData["Title"] = Model?.Name ?? "Producto";
+    var related = ViewBag.Related as List<Product> ?? [];
+    var sizes = new[] { 36, 37, 38, 39, 40, 41, 42, 43, 44 };
+    var askUrl = $"https://wa.me/{Configuration["WhatsAppSettings:PhoneNumber"]}?text={Uri.EscapeDataString($"Hola, quiero información sobre los {Model?.Name}")}";
+}
+@if (Model is null)
+{
+    <section class="empty-state"><h1>Producto no encontrado.</h1></section>
+}
+else
+{
+    <nav class="breadcrumb" aria-label="Ruta"><a asp-controller="Home" asp-action="Index">Inicio</a> / <a asp-controller="Home" asp-action="Index" asp-route-brand="@Model.Brand" asp-fragment="products">@Model.Brand</a> / <span>@Model.Name</span></nav>
+    <section class="detail">
+        <div class="detail-image"><img src="~/images/@Model.ImageUrl" alt="@Model.Name" /></div>
+        <div class="detail-info">
+            <p class="eyebrow">@Model.Brand.ToUpperInvariant()</p>
+            <h1>@Model.Name</h1>
+            <p class="detail-price">@Money.Cop(Model.Price)</p>
+            <p class="detail-description">@Model.Description</p>
+            <form asp-controller="Cart" asp-action="Add" method="post" class="cart-form" id="size-form">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <fieldset class="size-picker">
+                    <legend>Selecciona tu talla (EU)</legend>
+                    <div class="size-options">
+                        @foreach (var size in sizes)
+                        {
+                            <label><input type="radio" name="size" value="EU @size" required /><span>@size</span></label>
+                        }
+                    </div>
+                </fieldset>
+                @if (!string.IsNullOrWhiteSpace(ViewBag.CartError as string))
+                {
+                    <span class="inline-form-note" role="alert">@ViewBag.CartError</span>
+                }
+                <button class="button button-dark" type="submit">Agregar al carrito <span>↗</span></button>
+                <a class="button button-ghost" href="@askUrl" target="_blank" rel="noopener">¿Dudas con la talla? Escríbenos <span>💬</span></a>
+            </form>
+            <ul class="detail-perks">
+                <li>🚚 Envío a toda Colombia en 24–48 h hábiles</li>
+                <li>🔒 Paga con tarjeta, PSE, Nequi o contraentrega</li>
+                <li>🔁 Cambio de talla sin complicaciones</li>
+            </ul>
+        </div>
+    </section>
+
+    @if (related.Count > 0)
+    {
+        <section class="shop-section related">
+            <div class="section-heading"><div><p class="eyebrow">TAMBIÉN TE PUEDE GUSTAR</p><h2>Más de @Model.Brand</h2></div><a class="see-more" asp-controller="Home" asp-action="Index" asp-route-brand="@Model.Brand" asp-fragment="products">Ver todos →</a></div>
+            <div class="product-grid">
+                @foreach (var product in related) { <partial name="_ProductCard" model="product" /> }
+            </div>
+        </section>
     }
-</script></div></section> }
+}

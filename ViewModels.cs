@@ -28,6 +28,15 @@ public class CheckoutViewModel
     public string? WhatsAppUrl { get; set; }
 }
 
+public class PaymentResultViewModel
+{
+    public string Status { get; set; } = string.Empty;
+    public string Reference { get; set; } = string.Empty;
+    public string TransactionId { get; set; } = string.Empty;
+    public decimal Total { get; set; }
+    public string? WhatsAppUrl { get; set; }
+}
+
 public class WhatsAppSettings
 {
     public string PhoneNumber { get; set; } = string.Empty;

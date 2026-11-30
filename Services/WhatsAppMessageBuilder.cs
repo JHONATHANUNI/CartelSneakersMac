@@ -4,16 +4,16 @@ namespace UrbanKicksMac;
 
 public interface IWhatsAppMessageBuilder
 {
-    string Build(List<CartItem> cart, CheckoutViewModel model);
+    string Build(List<CartItem> cart, CheckoutViewModel model, string? paymentStatus = null);
     string BuildWhatsAppUrl(string phoneNumber, string message);
 }
 
 public class WhatsAppMessageBuilder : IWhatsAppMessageBuilder
 {
-    public string Build(List<CartItem> cart, CheckoutViewModel model)
+    public string Build(List<CartItem> cart, CheckoutViewModel model, string? paymentStatus = null)
     {
         var details = cart.Select(item =>
-            $"• {item.Name} | Talla: {item.Size} | Cant: {item.Quantity} - ${item.Total:N0}").ToList();
+            $"• {item.Name} | Talla: {item.Size} | Cant: {item.Quantity} - {Money.Cop(item.Total)}").ToList();
 
         var message = new StringBuilder();
         message.AppendLine("🔥 *¡NUEVO PEDIDO - CARTEL SNEAKERS!* 🔥");
@@ -22,6 +22,10 @@ public class WhatsAppMessageBuilder : IWhatsAppMessageBuilder
         message.AppendLine($"📞 *Teléfono:* {model.PhoneNumber}");
         message.AppendLine($"📍 *Envío a:* {model.ShippingAddress}, {model.City}");
         message.AppendLine($"💳 *Método de Pago:* {model.PaymentMethod}");
+        if (!string.IsNullOrWhiteSpace(paymentStatus))
+        {
+            message.AppendLine($"✅ *Estado del pago:* {paymentStatus}");
+        }
         message.AppendLine();
         message.AppendLine("🛒 *DETALLE DEL PEDIDO:*");
         foreach (var detail in details)
@@ -29,7 +33,7 @@ public class WhatsAppMessageBuilder : IWhatsAppMessageBuilder
             message.AppendLine(detail);
         }
         message.AppendLine("----------------------------------------");
-        message.AppendLine($"💰 *TOTAL A PAGAR:* ${cart.Sum(x => x.Total):N0}");
+        message.AppendLine($"💰 *TOTAL A PAGAR:* {Money.Cop(cart.Sum(x => x.Total))}");
         message.AppendLine();
 
         var notes = string.IsNullOrWhiteSpace(model.Notes) ? "Sin notas adicionales" : model.Notes;
