@@ -13,7 +13,7 @@
 }
 else
 {
-    <nav class="breadcrumb" aria-label="Ruta"><a asp-controller="Home" asp-action="Index">Inicio</a> / <a asp-controller="Home" asp-action="Index" asp-route-brand="@Model.Brand" asp-fragment="products">@Model.Brand</a> / <span>@Model.Name</span></nav>
+    <nav class="breadcrumb" aria-label="Ruta"><a asp-controller="Home" asp-action="Index">Inicio</a> / <a asp-controller="Home" asp-action="Catalogo" asp-route-brand="@Model.Brand" asp-fragment="products">@Model.Brand</a> / <span>@Model.Name</span></nav>
     <section class="detail">
         <div class="detail-image"><img src="~/images/@Model.ImageUrl" alt="@Model.Name" /></div>
         <div class="detail-info">
@@ -50,7 +50,7 @@ else
     @if (related.Count > 0)
     {
         <section class="shop-section related">
-            <div class="section-heading"><div><p class="eyebrow">TAMBIÉN TE PUEDE GUSTAR</p><h2>Más de @Model.Brand</h2></div><a class="see-more" asp-controller="Home" asp-action="Index" asp-route-brand="@Model.Brand" asp-fragment="products">Ver todos →</a></div>
+            <div class="section-heading"><div><p class="eyebrow">TAMBIÉN TE PUEDE GUSTAR</p><h2>Más de @Model.Brand</h2></div><a class="see-more" asp-controller="Home" asp-action="Catalogo" asp-route-brand="@Model.Brand" asp-fragment="products">Ver todos →</a></div>
             <div class="product-grid">
                 @foreach (var product in related) { <partial name="_ProductCard" model="product" /> }
             </div>

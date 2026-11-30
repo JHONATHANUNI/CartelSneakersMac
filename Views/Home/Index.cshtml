@@ -1,6 +1,6 @@
 @model IEnumerable<Product>
 @{
-    ViewData["Title"] = "Tenis originales para tu próximo paso";
+    ViewData["Title"] = "Catálogo";
     var brand = ViewBag.Brand as string;
     var query = ViewBag.Query as string;
     var sort = ViewBag.Sort as string;
@@ -27,7 +27,7 @@
         <p class="hero-copy hero-in" style="--d:.55s">Tenis seleccionados para la ciudad, la cancha y todo lo que hay en medio. Envíos a toda Colombia.</p>
         <a class="button button-light hero-in" style="--d:.7s" href="#products">Ver catálogo <span>↘</span></a>
     </div>
-    <div class="hero-scene" aria-hidden="true"><partial name="_GraffitiArtist" model="@("hero")" /></div>
+    <div class="hero-scene"><partial name="_GraffitiMonkey" model="@("0.6 0.15 0.34")" /></div>
 </section>
 
 <div class="marquee-wrap" aria-hidden="true">
@@ -54,7 +54,7 @@
         </div>
     </div>
 
-    <form class="catalog-search" method="get" action="/#products" role="search" data-catalog-search>
+    <form class="catalog-search" method="get" action="/Home/Catalogo#products" role="search" data-catalog-search>
         @if (!string.IsNullOrWhiteSpace(brand)) { <input type="hidden" name="brand" value="@brand" /> }
         @if (genero is not null) { <input type="hidden" name="genero" value="@genero" /> }
         <label class="visually-hidden" for="catalog-q">Buscar tenis</label>
@@ -63,16 +63,16 @@
     </form>
 
     <nav class="gender-tabs" aria-label="Filtrar por género">
-        <a class="@(gender is null ? "active" : "")" asp-controller="Home" asp-action="Index" asp-route-brand="@brand" asp-fragment="products">Todos</a>
-        <a class="@(gender == "Hombre" ? "active" : "")" asp-controller="Home" asp-action="Index" asp-route-brand="@brand" asp-route-genero="hombre" asp-fragment="products">Hombre</a>
-        <a class="@(gender == "Mujer" ? "active" : "")" asp-controller="Home" asp-action="Index" asp-route-brand="@brand" asp-route-genero="mujer" asp-fragment="products">Mujer</a>
+        <a class="@(gender is null ? "active" : "")" asp-controller="Home" asp-action="Catalogo" asp-route-brand="@brand" asp-fragment="products">Todos</a>
+        <a class="@(gender == "Hombre" ? "active" : "")" asp-controller="Home" asp-action="Catalogo" asp-route-brand="@brand" asp-route-genero="hombre" asp-fragment="products">Hombre</a>
+        <a class="@(gender == "Mujer" ? "active" : "")" asp-controller="Home" asp-action="Catalogo" asp-route-brand="@brand" asp-route-genero="mujer" asp-fragment="products">Mujer</a>
     </nav>
 
     <nav class="brand-chips" aria-label="Filtrar por marca">
-        <a class="@(string.IsNullOrWhiteSpace(brand) ? "active" : "")" asp-controller="Home" asp-action="Index" asp-route-genero="@genero" asp-fragment="products">Todas</a>
+        <a class="@(string.IsNullOrWhiteSpace(brand) ? "active" : "")" asp-controller="Home" asp-action="Catalogo" asp-route-genero="@genero" asp-fragment="products">Todas</a>
         @foreach (var (name, count) in brands)
         {
-            <a class="@(name == brand ? "active" : "")" asp-controller="Home" asp-action="Index" asp-route-brand="@name" asp-route-genero="@genero" asp-fragment="products">@name <small>@count</small></a>
+            <a class="@(name == brand ? "active" : "")" asp-controller="Home" asp-action="Catalogo" asp-route-brand="@name" asp-route-genero="@genero" asp-fragment="products">@name <small>@count</small></a>
         }
     </nav>
 
@@ -80,7 +80,7 @@
     {
         @if (products.Count == 0)
         {
-            <div class="empty-state compact"><h2>No encontramos ese modelo.</h2><p>Prueba con otra palabra o escríbenos por WhatsApp y lo buscamos por ti.</p><a class="button button-dark" asp-controller="Home" asp-action="Index" asp-fragment="products">Ver todo el catálogo <span>↗</span></a></div>
+            <div class="empty-state compact"><h2>No encontramos ese modelo.</h2><p>Prueba con otra palabra o escríbenos por WhatsApp y lo buscamos por ti.</p><a class="button button-dark" asp-controller="Home" asp-action="Catalogo" asp-fragment="products">Ver todo el catálogo <span>↗</span></a></div>
         }
         else
         {
@@ -114,7 +114,7 @@
                         <h3>@group.Brand <small>@group.Total modelos</small></h3>
                         @if (group.Total > group.Products.Count)
                         {
-                            <a asp-controller="Home" asp-action="Index" asp-route-brand="@group.Brand" asp-route-genero="@genero" asp-fragment="products">Ver los @group.Total →</a>
+                            <a asp-controller="Home" asp-action="Catalogo" asp-route-brand="@group.Brand" asp-route-genero="@genero" asp-fragment="products">Ver los @group.Total →</a>
                         }
                     </div>
                     <div class="product-grid compact">

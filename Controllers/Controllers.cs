@@ -4,7 +4,19 @@ namespace UrbanKicksMac;
 
 public class HomeController : Controller
 {
+    // El inicio es el menú (también con el link de la bio de Instagram, que trae ?all=true);
+    // los enlaces viejos con filtros de marca, búsqueda, género u orden siguen mostrando el catálogo.
     public IActionResult Index(string? brand, string? sort, string? q, string? genero, bool all = false)
+    {
+        if (brand is null && sort is null && q is null && genero is null)
+        {
+            return View("Landing");
+        }
+
+        return Catalogo(brand, sort, q, genero, all);
+    }
+
+    public IActionResult Catalogo(string? brand, string? sort, string? q, string? genero, bool all = false)
     {
         var query = ProductCatalog.GetAll();
 
@@ -44,7 +56,7 @@ public class HomeController : Controller
         ViewBag.Query = q?.Trim();
         ViewBag.Gender = gender;
         ViewBag.ShowAll = all;
-        return View(query);
+        return View("Index", query);
     }
 
     public IActionResult Product(int id)

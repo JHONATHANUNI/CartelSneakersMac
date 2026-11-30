@@ -348,61 +348,84 @@ html:not(.js) .section-heading h2::after { width: 56px; }
 .hero .eyebrow { color: #e7e5e4; }
 .button { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
 
-/* ---------- Grafitero animado ---------- */
-.graffiti-artist { display: block; width: 100%; height: auto; overflow: visible; }
-.graffiti-artist .tag-text { font: 400 96px 'Permanent Marker', 'Space Grotesk', cursive; }
-.graffiti-artist .hoodie-print { font: 700 9px 'Space Grotesk', sans-serif; letter-spacing: 0.12em; }
-.graffiti-artist .note { font-size: 22px; }
+/* ---------- Mono grafitero ---------- */
+.monkey-scene { position: relative; width: 100%; height: 100%; overflow: hidden; }
 
-.hero > .hero-scene {
+.monkey-rig {
   position: absolute;
-  right: 3vw;
+  right: 6%;
   bottom: 0;
-  z-index: 0;
-  width: min(52vw, 680px);
-  pointer-events: none;
-  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.5));
-  opacity: 0;
-  animation: rise 1s ease 0.6s forwards;
+  height: 80%;
+  aspect-ratio: 458 / 671;
+  transform-style: preserve-3d;
+  will-change: transform;
 }
 
-/* ---------- Menú de bienvenida ---------- */
-body.intro-open { overflow: hidden; }
+.monkey-rig img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.55));
+  animation: breathe 3.2s ease-in-out infinite;
+}
 
-.intro {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
+.monkey-rig.spraying img { animation: spray-shake 0.22s ease-in-out infinite; }
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.012, 1.025) translateY(-2px); }
+}
+
+@keyframes spray-shake {
+  0%, 100% { transform: rotate(-0.7deg) scale(1.01, 1.015); }
+  50% { transform: rotate(0.7deg) scale(1.01, 1.015); }
+}
+
+/* Punta del aerosol dentro de la imagen; de aquí sale la pintura */
+.monkey-nozzle { position: absolute; left: 8%; top: 23.4%; width: 1px; height: 1px; }
+
+.monkey-note {
+  position: absolute;
+  left: 78%;
+  top: 24%;
+  font-size: clamp(18px, 2.2vw, 30px);
+  font-weight: 700;
+  opacity: 0;
+  text-shadow: 2px 2px 0 #000;
+  animation: note-float 2.4s ease-out infinite;
+}
+
+.monkey-note.n1 { color: #ffb703; }
+.monkey-note.n2 { color: #4cc9f0; animation-delay: 0.8s; }
+.monkey-note.n3 { color: #ff4d6d; animation-delay: 1.6s; }
+
+@keyframes note-float {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(46px, -96px) rotate(22deg); }
+}
+
+.spray-canvas, .spray-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.hero > .hero-scene { position: absolute; inset: 0; z-index: 0; }
+.hero > .hero-scene .monkey-rig { height: 92%; right: 4%; }
+
+/* ---------- Inicio: menú fijo ---------- */
+.landing {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(340px, 480px) 1fr;
-  background: #070707;
-  animation: intro-in 0.5s ease;
-  overflow-y: auto;
-}
-
-@keyframes intro-in {
-  from { opacity: 0; transform: scale(1.02); }
-  to { opacity: 1; transform: none; }
-}
-
-.intro-wall {
-  position: fixed;
-  inset: 0;
+  min-height: calc(100vh - 78px);
   background:
-    radial-gradient(ellipse at 70% 60%, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.75) 70%),
-    linear-gradient(rgba(10, 10, 10, 0.55), rgba(10, 10, 10, 0.7)),
+    radial-gradient(ellipse at 70% 60%, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.7) 75%),
+    linear-gradient(rgba(10, 10, 10, 0.5), rgba(10, 10, 10, 0.65)),
     url('/images/cartel-hero.png') center / cover no-repeat;
-  animation: kenburns 22s ease-in-out infinite alternate;
+  overflow: hidden;
 }
 
-.intro-scene {
-  position: fixed;
-  right: 2vw;
-  bottom: 0;
-  width: min(60vw, 900px);
-  pointer-events: none;
-  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.6));
-}
+.landing-scene { grid-column: 2; grid-row: 1; position: relative; min-height: 520px; }
+.landing > .intro-panel { grid-column: 1; grid-row: 1; }
 
 .intro-panel {
   position: relative;
@@ -427,23 +450,6 @@ body.intro-open { overflow: hidden; }
 .intro-panel > :nth-child(7) { animation-delay: 0.36s; }
 .intro-panel > :nth-child(8) { animation-delay: 0.43s; }
 .intro-panel > :nth-child(9) { animation-delay: 0.5s; }
-
-.intro-close {
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: transparent;
-  color: #fff;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: transform 0.25s ease, background 0.2s;
-}
-
-.intro-close:hover { transform: rotate(90deg); background: rgba(255, 255, 255, 0.08); }
 
 .intro-logo { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15); }
 .intro .eyebrow { margin: 0; }
@@ -601,11 +607,11 @@ body.intro-open { overflow: hidden; }
 .site-footer small { grid-column: 1 / -1; }
 
 @media (max-width: 850px) {
-  .hero > .hero-scene { width: 100vw; right: -8vw; opacity: 0.6; animation: none; }
-  .intro { grid-template-columns: 1fr; }
-  .intro-scene { position: absolute; top: 0; right: 0; bottom: auto; width: 100%; height: 230px; }
-  .intro-scene .graffiti-artist { height: 230px; }
-  .intro-panel { margin-top: 210px; min-height: auto; border-right: 0; border-top: 1px solid rgba(255, 255, 255, 0.08); padding: 28px 20px; }
+  .landing { grid-template-columns: 1fr; }
+  .landing-scene { grid-column: 1; grid-row: 1; height: 360px; min-height: 0; }
+  .landing > .intro-panel { grid-column: 1; grid-row: 2; min-height: auto; border-right: 0; border-top: 1px solid rgba(255, 255, 255, 0.08); padding: 28px 20px; }
+  .landing-scene .monkey-rig { height: 80%; right: 50%; transform-origin: center; translate: 50% 0; }
+  .hero > .hero-scene { opacity: 0.55; }
   .menu-open { padding: 8px 10px; }
   /* En celular el botón Menú reemplaza al menú hamburguesa */
   .nav-toggle, .site-header .main-nav, .site-header .main-nav.open { display: none; }
@@ -620,7 +626,7 @@ body.intro-open { overflow: hidden; }
     transition-duration: 0.01ms !important;
   }
   .marquee-track { animation: none; }
-  .hero > .hero-bg, .hero::before, .intro-wall { animation: none; }
+  .hero > .hero-bg, .hero::before, .monkey-rig img, .monkey-note { animation: none; }
   .js .reveal { opacity: 1; translate: none; }
 }
 

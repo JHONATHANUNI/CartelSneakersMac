@@ -9,48 +9,6 @@
     });
   }
 
-  // Menú de bienvenida: aparece al entrar a la tienda (una vez por sesión) y desde el botón "Menú"
-  const intro = document.getElementById('intro');
-  const introOpeners = document.querySelectorAll('[data-intro-open]');
-  let lastFocus = null;
-
-  function setIntro(open) {
-    if (!intro) return;
-    intro.hidden = !open;
-    document.body.classList.toggle('intro-open', open);
-    introOpeners.forEach(function (btn) { btn.setAttribute('aria-expanded', String(open)); });
-    if (open) {
-      lastFocus = document.activeElement;
-      const first = intro.querySelector('.intro-cta');
-      if (first) first.focus({ preventScroll: true });
-    } else if (lastFocus && lastFocus.focus) {
-      lastFocus.focus({ preventScroll: true });
-    }
-  }
-
-  if (intro) {
-    introOpeners.forEach(function (btn) { btn.addEventListener('click', function () { setIntro(true); }); });
-    intro.querySelectorAll('[data-intro-close]').forEach(function (btn) {
-      btn.addEventListener('click', function () { setIntro(false); });
-    });
-    intro.querySelectorAll('[data-intro-link]').forEach(function (link) {
-      link.addEventListener('click', function () { setIntro(false); });
-    });
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && !intro.hidden) setIntro(false);
-    });
-
-    // Se abre cada vez que alguien entra a la portada desde fuera (link, Instagram con ?utm_source=…)
-    // o recarga la página; no al volver al inicio navegando dentro de la tienda ni si ya filtraron algo.
-    const params = new URLSearchParams(window.location.search);
-    const filtered = ['brand', 'q', 'genero', 'sort'].some(function (key) { return params.has(key); });
-    const nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
-    const reloaded = nav ? nav.type === 'reload' : false;
-    let internal = false;
-    try { internal = !!document.referrer && new URL(document.referrer).origin === window.location.origin; } catch (e) { internal = false; }
-    if (window.location.pathname === '/' && !filtered && (reloaded || !internal)) setIntro(true);
-  }
-
   // Botón "Todos los productos": despliega el catálogo completo sin recargar la página
   const allToggle = document.querySelector('[data-all-toggle]');
   const allPanel = document.getElementById('all-products');

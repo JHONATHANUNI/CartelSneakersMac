@@ -7,7 +7,7 @@
     <div class="section-heading"><div><p class="eyebrow">TU SELECCIÓN</p><h1>Tu carrito.</h1></div><span>@count @(count == 1 ? "producto" : "productos")</span></div>
     @if (Model.Count == 0)
     {
-        <div class="empty-state"><h2>Tu carrito está vacío.</h2><p>Encuentra tu próximo par en el catálogo.</p><a class="button button-dark" asp-controller="Home" asp-action="Index" asp-fragment="products">Ver tenis <span>↗</span></a></div>
+        <div class="empty-state"><h2>Tu carrito está vacío.</h2><p>Encuentra tu próximo par en el catálogo.</p><a class="button button-dark" asp-controller="Home" asp-action="Catalogo" asp-fragment="products">Ver tenis <span>↗</span></a></div>
     }
     else
     {
@@ -42,7 +42,7 @@
                 <div><span>Subtotal</span><strong>@Money.Cop(Model.Sum(x => x.Total))</strong></div>
                 <div class="summary-note"><span>Envío</span><span>Se confirma al finalizar</span></div>
                 <a class="button button-dark" asp-controller="Checkout" asp-action="Index">Finalizar compra <span>↗</span></a>
-                <a class="continue-link" asp-controller="Home" asp-action="Index" asp-fragment="products">← Seguir comprando</a>
+                <a class="continue-link" asp-controller="Home" asp-action="Catalogo" asp-fragment="products">← Seguir comprando</a>
             </aside>
         </div>
     }
