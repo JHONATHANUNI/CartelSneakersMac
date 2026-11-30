@@ -1,19 +1,18 @@
+@using Microsoft.Extensions.Configuration
+@inject IConfiguration Configuration
 @model CheckoutViewModel
 @{
     ViewData["Title"] = "Finalizar compra";
     var cart = ViewBag.Cart as List<CartItem> ?? [];
-    var wompiEnabled = ViewBag.WompiEnabled is true;
-    var methods = new List<(string Value, string Title, string Detail)>();
-    if (wompiEnabled) methods.Add(("Wompi", "Pagar en línea", "Tarjeta, PSE, Nequi o Bancolombia. Pago seguro con Wompi."));
-    methods.Add(("Nequi", "Nequi", "Coordinas la transferencia por WhatsApp."));
-    methods.Add(("Daviplata", "Daviplata", "Coordinas la transferencia por WhatsApp."));
-    methods.Add(("Contraentrega", "Contraentrega", "Pagas en efectivo cuando recibes tu pedido."));
+    var key = Configuration["WhatsAppSettings:PaymentKey"] ?? "";
+    var keyDisplay = key.Length == 10 ? $"{key[..3]} {key[3..6]} {key[6..]}" : key;
 }
 <section class="checkout-page">
     <div class="section-heading"><div><p class="eyebrow">ÚLTIMO PASO</p><h1>Finalizar compra.</h1></div></div>
     <div class="checkout-layout">
         <form asp-action="Index" method="post" class="checkout-form">
             <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <input type="hidden" asp-for="PaymentMethod" value="Nequi" />
 
             <fieldset>
                 <legend>1. Tus datos de envío</legend>
@@ -27,21 +26,24 @@
             </fieldset>
 
             <fieldset>
-                <legend>2. ¿Cómo quieres pagar?</legend>
-                <div class="payment-options">
-                    @foreach (var method in methods)
-                    {
-                        <label class="payment-option">
-                            <input type="radio" name="PaymentMethod" value="@method.Value" checked="@(Model.PaymentMethod == method.Value)" required />
-                            <span><strong>@method.Title</strong><small>@method.Detail</small></span>
-                        </label>
-                    }
+                <legend>2. Paga con Nequi o desde cualquier banco</legend>
+                <div class="pay-card">
+                    <div class="pay-card-head"><span class="pay-chip">NEQUI</span><span class="pay-chip">LLAVE · TODOS LOS BANCOS</span></div>
+                    <p class="pay-card-label">Transfiere el total a</p>
+                    <div class="pay-key">
+                        <strong data-pay-key="@key">@keyDisplay</strong>
+                        <button type="button" class="copy-btn" data-copy="@key">Copiar</button>
+                    </div>
+                    <ol class="pay-steps">
+                        <li>Abre Nequi o la app de tu banco y envía <b>@Money.Cop(cart.Sum(x => x.Total))</b> a la llave o número <b>@keyDisplay</b>.</li>
+                        <li>Toca <b>Enviar pedido por WhatsApp</b> aquí abajo.</li>
+                        <li>Adjunta el comprobante en el chat y despachamos tu pedido.</li>
+                    </ol>
                 </div>
-                <span asp-validation-for="PaymentMethod" class="inline-form-note"></span>
             </fieldset>
 
             <button class="button button-dark" type="submit" data-pay-button>
-                <span data-pay-label>Continuar</span> <span>↗</span>
+                <span data-pay-label>Enviar pedido por WhatsApp</span> <span>↗</span>
             </button>
             <p class="form-note">Al continuar aceptas nuestra <a asp-controller="Home" asp-action="Privacy">política de privacidad</a>.</p>
         </form>

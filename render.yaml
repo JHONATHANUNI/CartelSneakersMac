@@ -10,8 +10,6 @@ services:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
       - key: WhatsAppSettings__PhoneNumber
-        sync: false
-      - key: WompiSettings__PublicKey
-        sync: false
-      - key: WompiSettings__IntegritySecret
-        sync: false
+        value: "573147836035"
+      - key: WhatsAppSettings__PaymentKey
+        value: "3147836035"

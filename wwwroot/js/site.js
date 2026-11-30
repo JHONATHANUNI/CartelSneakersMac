@@ -85,31 +85,96 @@
     });
   }
 
-  // Checkout: el texto del botón refleja el método elegido
-  const payLabel = document.querySelector('[data-pay-label]');
-  const payButton = document.querySelector('[data-pay-button]');
-  function updatePayLabel() {
-    const selected = document.querySelector('input[name="PaymentMethod"]:checked');
-    if (!payLabel || !selected) return;
-    payLabel.textContent = selected.value === 'Wompi' ? 'Ir a pagar de forma segura' : 'Enviar pedido por WhatsApp';
-  }
-  document.querySelectorAll('input[name="PaymentMethod"]').forEach(function (input) {
-    input.addEventListener('change', updatePayLabel);
+  // Checkout: copiar la llave de pago
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const value = btn.getAttribute('data-copy');
+      const done = function () {
+        btn.textContent = '¡Copiado!';
+        btn.classList.add('copied');
+        setTimeout(function () { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 1800);
+      };
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(value).then(done, function () { window.prompt('Copia la llave:', value); });
+      } else {
+        window.prompt('Copia la llave:', value);
+      }
+    });
   });
-  updatePayLabel();
-  if (payButton) {
-    // Al volver con "Atrás" desde Wompi el navegador restaura la página: reactivar el botón.
+
+  // Checkout: evitar doble envío
+  const payButton = document.querySelector('[data-pay-button]');
+  const payLabel = document.querySelector('[data-pay-label]');
+  if (payButton && payLabel) {
+    const original = payLabel.textContent;
     window.addEventListener('pageshow', function () {
-      payButton.removeAttribute('aria-busy');
       payButton.style.pointerEvents = '';
-      updatePayLabel();
+      payLabel.textContent = original;
     });
     payButton.form.addEventListener('submit', function () {
       if (payButton.form.checkValidity()) {
-        payButton.setAttribute('aria-busy', 'true');
         payButton.style.pointerEvents = 'none';
-        payLabel.textContent = 'Procesando…';
+        payLabel.textContent = 'Abriendo WhatsApp…';
       }
     });
+  }
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Aparición al hacer scroll, escalonada por fila
+  const revealTargets = document.querySelectorAll('.product-card, .brand-section-head, .section-heading, .catalog-search, .brand-chips, .all-toggle-bar, .detail-info, .cart-item, .checkout-form fieldset, .summary');
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    const observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+
+    revealTargets.forEach(function (el) {
+      if (!el.classList.contains('section-heading')) el.classList.add('reveal');
+      const siblings = el.parentElement ? Array.from(el.parentElement.children) : [];
+      el.style.setProperty('--stagger', ((siblings.indexOf(el) % 4) * 0.07) + 's');
+      observer.observe(el);
+    });
+  } else {
+    revealTargets.forEach(function (el) { el.classList.add('is-visible'); });
+  }
+
+  // Inclinación 3D y brillo que sigue al cursor en las tarjetas
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reduceMotion) {
+    document.addEventListener('pointermove', function (event) {
+      const card = event.target.closest && event.target.closest('.product-card');
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width;
+      const y = (event.clientY - rect.top) / rect.height;
+      card.style.setProperty('--ry', ((x - 0.5) * 8).toFixed(2) + 'deg');
+      card.style.setProperty('--rx', ((0.5 - y) * 8).toFixed(2) + 'deg');
+      const image = card.querySelector('.product-image');
+      if (image) {
+        const ir = image.getBoundingClientRect();
+        image.style.setProperty('--mx', ((event.clientX - ir.left) / ir.width * 100).toFixed(1) + '%');
+        image.style.setProperty('--my', ((event.clientY - ir.top) / ir.height * 100).toFixed(1) + '%');
+      }
+    });
+    document.addEventListener('pointerout', function (event) {
+      const card = event.target.closest && event.target.closest('.product-card');
+      if (card && !card.contains(event.relatedTarget)) {
+        card.style.removeProperty('--rx');
+        card.style.removeProperty('--ry');
+      }
+    });
+  }
+
+  // El contador del carrito "salta" cuando agregas un producto
+  const bagCount = document.querySelector('.bag-link sup');
+  if (bagCount) {
+    const now = parseInt(bagCount.textContent, 10) || 0;
+    let before = now;
+    try { before = parseInt(sessionStorage.getItem('cart-count') || String(now), 10); sessionStorage.setItem('cart-count', String(now)); } catch (e) { /* sin almacenamiento */ }
+    if (now > before) bagCount.classList.add('bump');
   }
 })();

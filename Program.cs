@@ -12,9 +12,7 @@ if (!string.IsNullOrWhiteSpace(port))
 
 builder.Configuration.AddEnvironmentVariables();
 builder.Services.Configure<WhatsAppSettings>(builder.Configuration.GetSection("WhatsAppSettings"));
-builder.Services.Configure<WompiSettings>(builder.Configuration.GetSection("WompiSettings"));
 builder.Services.AddSingleton<IWhatsAppMessageBuilder, WhatsAppMessageBuilder>();
-builder.Services.AddHttpClient<IWompiService, WompiService>(client => client.Timeout = TimeSpan.FromSeconds(15));
 builder.Services.AddControllersWithViews();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
@@ -24,7 +22,7 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
-// El hosting termina HTTPS en su proxy; esto permite generar URLs https (p. ej. el regreso desde Wompi).
+// El hosting termina HTTPS en su proxy; esto permite generar URLs https.
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;

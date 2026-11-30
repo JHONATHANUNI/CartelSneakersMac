@@ -113,19 +113,15 @@ public class CartController : Controller
 
 public class CheckoutController(
     IWhatsAppMessageBuilder whatsAppMessageBuilder,
-    IWompiService wompi,
     Microsoft.Extensions.Options.IOptions<WhatsAppSettings> config) : Controller
 {
-    private const string PendingPaymentKey = "pending-payment";
-
     public IActionResult Index()
     {
         var cart = HttpContext.Session.GetCart();
         if (cart.Count == 0) return RedirectToAction("Index", "Cart");
 
         ViewBag.Cart = cart;
-        ViewBag.WompiEnabled = wompi.IsConfigured;
-        return View(new CheckoutViewModel { PaymentMethod = wompi.IsConfigured ? "Wompi" : "Nequi" });
+        return View(new CheckoutViewModel());
     }
 
     [HttpPost]
@@ -136,32 +132,12 @@ public class CheckoutController(
         if (cart.Count == 0) return RedirectToAction("Index", "Cart");
 
         ViewBag.Cart = cart;
-        ViewBag.WompiEnabled = wompi.IsConfigured;
-
-        if (model.PaymentMethod == "Wompi" && !wompi.IsConfigured)
-        {
-            ModelState.AddModelError(nameof(model.PaymentMethod), "El pago en línea no está disponible en este momento. Elige otro método.");
-        }
-
         if (!ModelState.IsValid)
         {
             return View(model);
         }
 
-        if (model.PaymentMethod == "Wompi")
-        {
-            var pending = new PendingPayment
-            {
-                Reference = $"CS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Random.Shared.Next(1000, 9999)}",
-                AmountInCents = (long)(cart.Sum(x => x.Total) * 100),
-                Customer = model
-            };
-            HttpContext.Session.SetString(PendingPaymentKey, System.Text.Json.JsonSerializer.Serialize(pending));
-
-            var redirectUrl = Url.Action(nameof(Result), "Checkout", null, Request.Scheme)!;
-            return Redirect(wompi.BuildCheckoutUrl(pending.Reference, pending.AmountInCents, redirectUrl));
-        }
-
+        model.PaymentMethod = $"Transferencia Nequi / Llave {config.Value.PaymentKey}";
         var message = whatsAppMessageBuilder.Build(cart, model);
         var url = whatsAppMessageBuilder.BuildWhatsAppUrl(config.Value.PhoneNumber, message);
 
@@ -174,40 +150,5 @@ public class CheckoutController(
         HttpContext.Session.Clear();
         model.WhatsAppUrl = url;
         return View("OpenWhatsApp", model);
-    }
-
-    // Wompi redirige aquí con ?id={transactionId}. El estado se verifica contra su API, nunca se confía en la URL.
-    public async Task<IActionResult> Result(string? id)
-    {
-        if (string.IsNullOrWhiteSpace(id)) return RedirectToAction("Index", "Cart");
-
-        var transaction = await wompi.GetTransactionAsync(id);
-        var pendingJson = HttpContext.Session.GetString(PendingPaymentKey);
-        var pending = pendingJson is null ? null : System.Text.Json.JsonSerializer.Deserialize<PendingPayment>(pendingJson);
-
-        var result = new PaymentResultViewModel
-        {
-            Status = transaction?.Status ?? "UNKNOWN",
-            Reference = transaction?.Reference ?? pending?.Reference ?? string.Empty,
-            TransactionId = id
-        };
-
-        var matchesOrder = transaction is not null && pending is not null
-            && transaction.Reference == pending.Reference
-            && transaction.AmountInCents == pending.AmountInCents
-            && transaction.Currency == "COP";
-
-        if (transaction?.Status == "APPROVED" && matchesOrder)
-        {
-            var cart = HttpContext.Session.GetCart();
-            pending!.Customer.PaymentMethod = $"Wompi ({transaction.PaymentMethodType})";
-            var message = whatsAppMessageBuilder.Build(cart, pending.Customer,
-                $"PAGADO EN LÍNEA - Ref. {transaction.Reference} / Transacción {transaction.Id}");
-            result.WhatsAppUrl = whatsAppMessageBuilder.BuildWhatsAppUrl(config.Value.PhoneNumber, message);
-            result.Total = cart.Sum(x => x.Total);
-            HttpContext.Session.Clear();
-        }
-
-        return View(result);
     }
 }

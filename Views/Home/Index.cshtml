@@ -16,13 +16,31 @@
         .ToList();
     var heading = !string.IsNullOrWhiteSpace(query) ? $"Resultados para “{query}”" : brand ?? "Catálogo";
 }
-<section class="hero"><div><p class="eyebrow">CARTEL SNEAKERS / COLECCIÓN 2026</p><h1>Move different.</h1><p class="hero-copy">Tenis seleccionados para la ciudad, la cancha y todo lo que hay en medio. Envíos a toda Colombia.</p><a class="button button-light" href="#products">Ver catálogo <span>↘</span></a></div><div class="hero-mark">@ProductCatalog.GetAll().Count<br /><em>MODELOS</em></div></section>
+<section class="hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div>
+        <p class="eyebrow hero-in" style="--d:.1s">CARTEL SNEAKERS / COLECCIÓN 2026</p>
+        <h1 class="hero-title"><span><span style="--d:.2s">Move</span></span> <span><span style="--d:.35s">different.</span></span></h1>
+        <p class="hero-copy hero-in" style="--d:.55s">Tenis seleccionados para la ciudad, la cancha y todo lo que hay en medio. Envíos a toda Colombia.</p>
+        <a class="button button-light hero-in" style="--d:.7s" href="#products">Ver catálogo <span>↘</span></a>
+    </div>
+    <div class="hero-mark sticker">@ProductCatalog.GetAll().Count<br /><em>MODELOS</em></div>
+</section>
 
-<ul class="trust-bar" aria-label="Beneficios">
-    <li><strong>Envíos a toda Colombia</strong><span>Despacho en 24–48 h hábiles</span></li>
-    <li><strong>Pago seguro</strong><span>Tarjeta, PSE, Nequi o contraentrega</span></li>
-    <li><strong>Cambios de talla</strong><span>Te asesoramos por WhatsApp</span></li>
-</ul>
+<div class="marquee-wrap" aria-hidden="true">
+    <div class="marquee">
+        <div class="marquee-track">
+            @for (var i = 0; i < 2; i++)
+            {
+                foreach (var (name, _) in brands.Where(b => b.Count >= 5))
+                {
+                    <span>@name</span><span class="star">✦</span>
+                }
+                <span>Cartel Sneakers</span><span class="star">✦</span>
+            }
+        </div>
+    </div>
+</div>
 
 <section class="shop-section" id="products">
     <div class="section-heading">
