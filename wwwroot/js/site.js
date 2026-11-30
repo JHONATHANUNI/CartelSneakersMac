@@ -26,7 +26,6 @@
     } else if (lastFocus && lastFocus.focus) {
       lastFocus.focus({ preventScroll: true });
     }
-    try { sessionStorage.setItem('intro-seen', '1'); } catch (e) { /* sin almacenamiento */ }
   }
 
   if (intro) {
@@ -41,12 +40,15 @@
       if (event.key === 'Escape' && !intro.hidden) setIntro(false);
     });
 
-    let seen = false;
-    try { seen = sessionStorage.getItem('intro-seen') === '1'; } catch (e) { seen = true; }
-    // Se muestra en la portada, también cuando llegan desde Instagram (?utm_source=…), pero no si ya filtraron algo.
+    // Se abre cada vez que alguien entra a la portada desde fuera (link, Instagram con ?utm_source=…)
+    // o recarga la página; no al volver al inicio navegando dentro de la tienda ni si ya filtraron algo.
     const params = new URLSearchParams(window.location.search);
     const filtered = ['brand', 'q', 'genero', 'sort'].some(function (key) { return params.has(key); });
-    if (!seen && window.location.pathname === '/' && !filtered) setIntro(true);
+    const nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+    const reloaded = nav ? nav.type === 'reload' : false;
+    let internal = false;
+    try { internal = !!document.referrer && new URL(document.referrer).origin === window.location.origin; } catch (e) { internal = false; }
+    if (window.location.pathname === '/' && !filtered && (reloaded || !internal)) setIntro(true);
   }
 
   // Botón "Todos los productos": despliega el catálogo completo sin recargar la página
