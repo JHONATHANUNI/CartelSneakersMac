@@ -626,7 +626,11 @@ html:not(.js) .section-heading h2::after { width: 56px; }
     transition-duration: 0.01ms !important;
   }
   .marquee-track { animation: none; }
-  .hero > .hero-bg, .hero::before, .monkey-rig img, .monkey-note { animation: none; }
+  .hero > .hero-bg, .hero::before { animation: none; }
+  /* El mono es la animación principal de la marca: se mantiene aunque el sistema pida menos movimiento */
+  .monkey-rig img { animation: breathe 3.2s ease-in-out infinite !important; }
+  .monkey-rig.spraying img { animation: spray-shake 0.22s ease-in-out infinite !important; }
+  .monkey-note { animation-duration: 2.4s !important; animation-iteration-count: infinite !important; }
   .js .reveal { opacity: 1; translate: none; }
 }
 

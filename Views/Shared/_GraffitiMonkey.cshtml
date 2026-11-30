@@ -1,12 +1,5 @@
-@model string
-@*
-    Mono grafitero de frente: respira, mira hacia el cursor y su aerosol pinta "CARTEL" sobre la pantalla.
-    El modelo es la zona donde va el grafiti: "x y ancho" en fracciones de la escena (ej. "0.4 0.28 0.62").
-*@
-@{
-    var parts = (Model ?? "0.4 0.28 0.6").Split(' ');
-}
-<div class="monkey-scene" data-monkey-scene data-tag-x="@parts[0]" data-tag-y="@parts[1]" data-tag-w="@parts[2]">
+@* Mono grafitero de frente: respira, gira hacia el cursor y dispara pintura con el aerosol contra la pantalla (wwwroot/js/monkey.js). *@
+<div class="monkey-scene" data-monkey-scene>
     <div class="monkey-rig" data-monkey-rig>
         <img src="~/images/mono-grafitero.webp" alt="Mono grafitero con aerosol y boombox" width="458" height="671" />
         <span class="monkey-nozzle" data-nozzle aria-hidden="true"></span>
