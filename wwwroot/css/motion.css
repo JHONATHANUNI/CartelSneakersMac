@@ -5,23 +5,6 @@
 /* ---------- Hero ---------- */
 .hero { background: #0a0a0a; isolation: isolate; }
 
-.hero > .hero-bg {
-  position: absolute;
-  inset: -4%;
-  z-index: 0;
-  background:
-    linear-gradient(135deg, rgba(12, 12, 12, 0.35), rgba(12, 12, 12, 0.62)),
-    linear-gradient(rgba(23, 23, 23, 0.35), rgba(23, 23, 23, 0.55)),
-    url('/images/cartel-hero.png') center / cover no-repeat;
-  animation: kenburns 22s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-@keyframes kenburns {
-  from { transform: scale(1) translate3d(0, 0, 0); }
-  to { transform: scale(1.08) translate3d(-1.5%, -1%, 0); }
-}
-
 /* Grano de fotocopia / spray */
 .hero::before {
   content: '';
@@ -348,22 +331,17 @@ html:not(.js) .section-heading h2::after { width: 56px; }
 .hero .eyebrow { color: #e7e5e4; }
 .button { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
 
-/* ---------- Grafitero animado ---------- */
-.graffiti-artist { display: block; width: 100%; height: auto; overflow: visible; }
-.graffiti-artist .tag-text { font: 400 96px 'Permanent Marker', 'Space Grotesk', cursive; }
-.graffiti-artist .hoodie-print { font: 700 9px 'Space Grotesk', sans-serif; letter-spacing: 0.12em; }
-.graffiti-artist .note { font-size: 22px; }
+/* ---------- Mono grafitero pintando la pared ---------- */
+.wall-scene { display: block; width: 100%; height: 100%; }
+.wall-scene .hoodie-print { font: 700 15px 'Permanent Marker', 'Space Grotesk', sans-serif; }
+.wall-scene .wall-shade { opacity: 0.2; }
+.hero .wall-scene .wall-shade { opacity: 0.4; }
 
 .hero > .hero-scene {
   position: absolute;
-  right: 3vw;
-  bottom: 0;
+  inset: 0;
   z-index: 0;
-  width: min(52vw, 680px);
   pointer-events: none;
-  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.5));
-  opacity: 0;
-  animation: rise 1s ease 0.6s forwards;
 }
 
 /* ---------- Menú de bienvenida ---------- */
@@ -385,23 +363,10 @@ body.intro-open { overflow: hidden; }
   to { opacity: 1; transform: none; }
 }
 
-.intro-wall {
-  position: fixed;
-  inset: 0;
-  background:
-    radial-gradient(ellipse at 70% 60%, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.75) 70%),
-    linear-gradient(rgba(10, 10, 10, 0.55), rgba(10, 10, 10, 0.7)),
-    url('/images/cartel-hero.png') center / cover no-repeat;
-  animation: kenburns 22s ease-in-out infinite alternate;
-}
-
 .intro-scene {
   position: fixed;
-  right: 2vw;
-  bottom: 0;
-  width: min(60vw, 900px);
+  inset: 0;
   pointer-events: none;
-  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.6));
 }
 
 .intro-panel {
@@ -413,9 +378,10 @@ body.intro-open { overflow: hidden; }
   display: flex;
   flex-direction: column;
   gap: 18px;
-  background: linear-gradient(180deg, rgba(8, 8, 8, 0.92), rgba(8, 8, 8, 0.82));
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(6px);
+  /* Semitransparente: el menú deja ver la misma pared que se está pintando detrás */
+  background: linear-gradient(90deg, rgba(6, 6, 6, 0.78), rgba(6, 6, 6, 0.55));
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(1.5px);
 }
 
 .intro-panel > * { animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
@@ -601,11 +567,8 @@ body.intro-open { overflow: hidden; }
 .site-footer small { grid-column: 1 / -1; }
 
 @media (max-width: 850px) {
-  .hero > .hero-scene { width: 100vw; right: -8vw; opacity: 0.6; animation: none; }
   .intro { grid-template-columns: 1fr; }
-  .intro-scene { position: absolute; top: 0; right: 0; bottom: auto; width: 100%; height: 230px; }
-  .intro-scene .graffiti-artist { height: 230px; }
-  .intro-panel { margin-top: 210px; min-height: auto; border-right: 0; border-top: 1px solid rgba(255, 255, 255, 0.08); padding: 28px 20px; }
+  .intro-panel { margin-top: 200px; min-height: auto; border-right: 0; border-top: 1px solid rgba(255, 255, 255, 0.1); padding: 28px 20px; background: rgba(6, 6, 6, 0.66); }
   .menu-open { padding: 8px 10px; }
   /* En celular el botón Menú reemplaza al menú hamburguesa */
   .nav-toggle, .site-header .main-nav, .site-header .main-nav.open { display: none; }
@@ -620,7 +583,7 @@ body.intro-open { overflow: hidden; }
     transition-duration: 0.01ms !important;
   }
   .marquee-track { animation: none; }
-  .hero > .hero-bg, .hero::before, .intro-wall { animation: none; }
+  .hero::before { animation: none; }
   .js .reveal { opacity: 1; translate: none; }
 }
 
