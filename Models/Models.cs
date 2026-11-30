@@ -9,6 +9,23 @@ public class Product
     public string Description { get; set; } = "";
     public string ImageUrl { get; set; } = "";
     public string ImageUrl2 { get; set; } = "";
+
+    // El código de la foto termina en H (hombre) o D (dama); el resto aplica para ambos.
+    public string Gender
+    {
+        get
+        {
+            var code = Path.GetFileNameWithoutExtension(ImageUrl);
+            if (code.Length > 1 && char.IsDigit(code[^2]))
+            {
+                if (code[^1] == 'H') return "Hombre";
+                if (code[^1] == 'D') return "Mujer";
+            }
+            return "Unisex";
+        }
+    }
+
+    public bool IsFor(string gender) => Gender == gender || Gender == "Unisex";
 }
 
 public class CartItem
@@ -154,7 +171,7 @@ public static class ProductCatalog
         new() { Id = 107, Name = "Dunk Low Cacao Wow & White", Brand = "Nike", Price = 159900, Description = "Silueta clásica con contraste en paneles de cuero color café cacao y blanco, complementado con un mini swoosh dorado bordado.", ImageUrl = "791D.jpg" },
 
 
-        new() { Id = 108, Name = "Dunk Low Medium Olive & White", Brand = "Nike", Price = 159900, Description = "Diseño clásico bocolor en capas de cuero blanco con superposiciones en verde oliva y suela de goma a juego.", ImageUrl = "792D.jpg" },
+        new() { Id = 108, Name = "Dunk Low Medium Olive & White", Brand = "Nike", Price = 159900, Description = "Diseño clásico bocolor en capas de cuero blanco con superposiciones en verde oliva y suela de goma a juego.", ImageUrl = "792H.jpg" },
         new() { Id = 109, Name = "Cloudmonster Grey Blue", Brand = "On Running", Price = 159900, Description = "Zapatilla de alto rendimiento con amortiguación de gran volumen CloudTec, capellada de malla transpirable gris y detalles azules.", ImageUrl = "808H.jpg" },
         new() { Id = 110, Name = "9060 Rain Cloud Grey", Brand = "New Balance", Price = 159900, Description = "Silueta de estilo futurista con capellada en malla y gamuza tono gris claro, detalles reflectantes y suela abultada articulada.", ImageUrl = "826D.jpg" },
         new() { Id = 111, Name = "Dunk Low Supreme White Black", Brand = "Nike", Price = 159900, Description = "Colaboración urbana con cuerpo de cuero texturizado crema, swoosh negro en capas, detalles de minilogos bordados y etiqueta red Supreme.", ImageUrl = "832H.jpg" },

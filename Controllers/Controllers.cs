@@ -4,9 +4,20 @@ namespace UrbanKicksMac;
 
 public class HomeController : Controller
 {
-    public IActionResult Index(string? brand, string? sort, string? q, bool all = false)
+    public IActionResult Index(string? brand, string? sort, string? q, string? genero, bool all = false)
     {
         var query = ProductCatalog.GetAll();
+
+        var gender = genero?.ToLowerInvariant() switch
+        {
+            "hombre" => "Hombre",
+            "mujer" => "Mujer",
+            _ => null
+        };
+        if (gender is not null)
+        {
+            query = query.Where(p => p.IsFor(gender)).ToList();
+        }
 
         if (!string.IsNullOrWhiteSpace(brand))
         {
@@ -31,6 +42,7 @@ public class HomeController : Controller
         ViewBag.Brand = brand;
         ViewBag.Sort = sort;
         ViewBag.Query = q?.Trim();
+        ViewBag.Gender = gender;
         ViewBag.ShowAll = all;
         return View(query);
     }

@@ -9,6 +9,46 @@
     });
   }
 
+  // Menú de bienvenida: aparece al entrar a la tienda (una vez por sesión) y desde el botón "Menú"
+  const intro = document.getElementById('intro');
+  const introOpeners = document.querySelectorAll('[data-intro-open]');
+  let lastFocus = null;
+
+  function setIntro(open) {
+    if (!intro) return;
+    intro.hidden = !open;
+    document.body.classList.toggle('intro-open', open);
+    introOpeners.forEach(function (btn) { btn.setAttribute('aria-expanded', String(open)); });
+    if (open) {
+      lastFocus = document.activeElement;
+      const first = intro.querySelector('.intro-cta');
+      if (first) first.focus({ preventScroll: true });
+    } else if (lastFocus && lastFocus.focus) {
+      lastFocus.focus({ preventScroll: true });
+    }
+    try { sessionStorage.setItem('intro-seen', '1'); } catch (e) { /* sin almacenamiento */ }
+  }
+
+  if (intro) {
+    introOpeners.forEach(function (btn) { btn.addEventListener('click', function () { setIntro(true); }); });
+    intro.querySelectorAll('[data-intro-close]').forEach(function (btn) {
+      btn.addEventListener('click', function () { setIntro(false); });
+    });
+    intro.querySelectorAll('[data-intro-link]').forEach(function (link) {
+      link.addEventListener('click', function () { setIntro(false); });
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !intro.hidden) setIntro(false);
+    });
+
+    let seen = false;
+    try { seen = sessionStorage.getItem('intro-seen') === '1'; } catch (e) { seen = true; }
+    // Se muestra en la portada, también cuando llegan desde Instagram (?utm_source=…), pero no si ya filtraron algo.
+    const params = new URLSearchParams(window.location.search);
+    const filtered = ['brand', 'q', 'genero', 'sort'].some(function (key) { return params.has(key); });
+    if (!seen && window.location.pathname === '/' && !filtered) setIntro(true);
+  }
+
   // Botón "Todos los productos": despliega el catálogo completo sin recargar la página
   const allToggle = document.querySelector('[data-all-toggle]');
   const allPanel = document.getElementById('all-products');
@@ -24,7 +64,10 @@
     allPanel.hidden = !open;
     if (brandSections) brandSections.hidden = open;
     allToggle.setAttribute('aria-expanded', String(open));
-    allToggle.setAttribute('href', '?all=' + (open ? 'false' : 'true') + '#products');
+    const next = new URL(window.location.href);
+    next.searchParams.set('all', open ? 'false' : 'true');
+    next.hash = 'products';
+    allToggle.setAttribute('href', next.search + next.hash);
     if (allLabel) allLabel.textContent = open ? 'Ver por marcas' : totalLabel;
   }
 

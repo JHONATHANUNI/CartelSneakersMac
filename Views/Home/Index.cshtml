@@ -5,6 +5,8 @@
     var query = ViewBag.Query as string;
     var sort = ViewBag.Sort as string;
     var showAll = ViewBag.ShowAll is true;
+    var gender = ViewBag.Gender as string;
+    var genero = gender?.ToLowerInvariant();
     var isFiltered = !string.IsNullOrWhiteSpace(brand) || !string.IsNullOrWhiteSpace(query);
     var products = Model.ToList();
     var brands = ProductCatalog.GetBrands();
@@ -14,7 +16,8 @@
         .OrderByDescending(g => g.Total)
         .ThenBy(g => g.Brand)
         .ToList();
-    var heading = !string.IsNullOrWhiteSpace(query) ? $"Resultados para “{query}”" : brand ?? "Catálogo";
+    var heading = !string.IsNullOrWhiteSpace(query) ? $"Resultados para “{query}”" : brand ?? gender ?? "Catálogo";
+    if (gender is not null && (brand is not null || !string.IsNullOrWhiteSpace(query))) heading += $" · {gender}";
 }
 <section class="hero">
     <div class="hero-bg" aria-hidden="true"></div>
@@ -24,7 +27,7 @@
         <p class="hero-copy hero-in" style="--d:.55s">Tenis seleccionados para la ciudad, la cancha y todo lo que hay en medio. Envíos a toda Colombia.</p>
         <a class="button button-light hero-in" style="--d:.7s" href="#products">Ver catálogo <span>↘</span></a>
     </div>
-    <div class="hero-mark sticker">@ProductCatalog.GetAll().Count<br /><em>MODELOS</em></div>
+    <div class="hero-scene" aria-hidden="true"><partial name="_GraffitiArtist" model="@("hero")" /></div>
 </section>
 
 <div class="marquee-wrap" aria-hidden="true">
@@ -46,23 +49,30 @@
     <div class="section-heading">
         <div><p class="eyebrow">@(isFiltered ? $"{products.Count} PRODUCTOS" : "EXPLORA")</p><h2>@heading</h2></div>
         <div class="filters" aria-label="Ordenar por precio">
-            <a class="@(sort == "low" ? "active" : "")" asp-route-brand="@brand" asp-route-q="@query" asp-route-all="@(showAll ? "true" : null)" asp-route-sort="low" asp-fragment="products">Precio ↑</a>
-            <a class="@(sort == "high" ? "active" : "")" asp-route-brand="@brand" asp-route-q="@query" asp-route-all="@(showAll ? "true" : null)" asp-route-sort="high" asp-fragment="products">Precio ↓</a>
+            <a class="@(sort == "low" ? "active" : "")" asp-route-brand="@brand" asp-route-genero="@genero" asp-route-q="@query" asp-route-all="@(showAll ? "true" : null)" asp-route-sort="low" asp-fragment="products">Precio ↑</a>
+            <a class="@(sort == "high" ? "active" : "")" asp-route-brand="@brand" asp-route-genero="@genero" asp-route-q="@query" asp-route-all="@(showAll ? "true" : null)" asp-route-sort="high" asp-fragment="products">Precio ↓</a>
         </div>
     </div>
 
     <form class="catalog-search" method="get" action="/#products" role="search" data-catalog-search>
         @if (!string.IsNullOrWhiteSpace(brand)) { <input type="hidden" name="brand" value="@brand" /> }
+        @if (genero is not null) { <input type="hidden" name="genero" value="@genero" /> }
         <label class="visually-hidden" for="catalog-q">Buscar tenis</label>
         <input id="catalog-q" name="q" type="search" value="@query" placeholder="Busca por modelo o marca: Jordan, Samba, Dunk…" autocomplete="off" />
         <button class="button button-light" type="submit">Buscar</button>
     </form>
 
+    <nav class="gender-tabs" aria-label="Filtrar por género">
+        <a class="@(gender is null ? "active" : "")" asp-controller="Home" asp-action="Index" asp-route-brand="@brand" asp-fragment="products">Todos</a>
+        <a class="@(gender == "Hombre" ? "active" : "")" asp-controller="Home" asp-action="Index" asp-route-brand="@brand" asp-route-genero="hombre" asp-fragment="products">Hombre</a>
+        <a class="@(gender == "Mujer" ? "active" : "")" asp-controller="Home" asp-action="Index" asp-route-brand="@brand" asp-route-genero="mujer" asp-fragment="products">Mujer</a>
+    </nav>
+
     <nav class="brand-chips" aria-label="Filtrar por marca">
-        <a class="@(string.IsNullOrWhiteSpace(brand) ? "active" : "")" asp-controller="Home" asp-action="Index" asp-fragment="products">Todas</a>
+        <a class="@(string.IsNullOrWhiteSpace(brand) ? "active" : "")" asp-controller="Home" asp-action="Index" asp-route-genero="@genero" asp-fragment="products">Todas</a>
         @foreach (var (name, count) in brands)
         {
-            <a class="@(name == brand ? "active" : "")" asp-controller="Home" asp-action="Index" asp-route-brand="@name" asp-fragment="products">@name <small>@count</small></a>
+            <a class="@(name == brand ? "active" : "")" asp-controller="Home" asp-action="Index" asp-route-brand="@name" asp-route-genero="@genero" asp-fragment="products">@name <small>@count</small></a>
         }
     </nav>
 
@@ -82,7 +92,7 @@
     else
     {
         <div class="all-toggle-bar">
-            <a class="button button-light all-toggle" href="?all=@(showAll ? "false" : "true")#products" data-all-toggle aria-controls="all-products" aria-expanded="@(showAll ? "true" : "false")">
+            <a class="button button-light all-toggle" href="?@(genero is null ? "" : $"genero={genero}&")all=@(showAll ? "false" : "true")#products" data-all-toggle aria-controls="all-products" aria-expanded="@(showAll ? "true" : "false")">
                 <span data-all-label>@(showAll ? "Ver por marcas" : $"Todos los productos ({products.Count})")</span>
                 <span class="chevron" aria-hidden="true">▾</span>
             </a>
@@ -104,7 +114,7 @@
                         <h3>@group.Brand <small>@group.Total modelos</small></h3>
                         @if (group.Total > group.Products.Count)
                         {
-                            <a asp-controller="Home" asp-action="Index" asp-route-brand="@group.Brand" asp-fragment="products">Ver los @group.Total →</a>
+                            <a asp-controller="Home" asp-action="Index" asp-route-brand="@group.Brand" asp-route-genero="@genero" asp-fragment="products">Ver los @group.Total →</a>
                         }
                     </div>
                     <div class="product-grid compact">
