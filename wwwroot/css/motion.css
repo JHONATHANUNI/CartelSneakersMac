@@ -606,6 +606,20 @@ html:not(.js) .section-heading h2::after { width: 56px; }
 .footer-ig:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.3); }
 .site-footer small { grid-column: 1 / -1; }
 
+/* Pie de página centrado */
+.site-footer {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  align-items: center;
+  text-align: center;
+  gap: 22px;
+}
+
+.site-footer .brand { justify-content: center; }
+.site-footer p { margin: 8px 0 0; }
+.site-footer .footer-links { justify-content: center; flex-wrap: wrap; margin-top: 0; }
+.site-footer .footer-ig { justify-self: center; text-align: left; }
+
 @media (max-width: 850px) {
   .landing { grid-template-columns: 1fr; }
   .landing-scene { grid-column: 1; grid-row: 1; height: 360px; min-height: 0; }
